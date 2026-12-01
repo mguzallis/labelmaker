@@ -537,3 +537,7 @@ COMPACT_ZONES_108L = {
     "footer_lot": (0.8899, 0.9250, 0.9250, 0.9505),
     "footer_ap": (0.9296, 0.9250, 0.9901, 0.9505),
 }
+
+
+# Fixed Waste Disposal text used on every label (not taken from the SDS).
+DISPOSAL_BOILERPLATE = "Dispose of waste materials in accordance with applicable local and national laws and regulations."

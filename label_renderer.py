@@ -20,7 +20,7 @@ import os
 import re
 import textwrap
 
-from layout_config import ZONES, zone_px, badge_zone_px, icon_zone_px, FONTS, COLOR_ORANGE, COLOR_NAVY, COLOR_GREY_BOX, COLOR_WHITE, COLOR_DARK_TEXT, VERTICAL_BADGE_TEXT_COLOR, DEFAULT_BADGE_TEXT_COLOR
+from layout_config import DISPOSAL_BOILERPLATE, ZONES, zone_px, badge_zone_px, icon_zone_px, FONTS, COLOR_ORANGE, COLOR_NAVY, COLOR_GREY_BOX, COLOR_WHITE, COLOR_DARK_TEXT, VERTICAL_BADGE_TEXT_COLOR, DEFAULT_BADGE_TEXT_COLOR
 
 
 # Soft drop shadow behind the vertical name and product name text, in the
@@ -591,7 +591,7 @@ def render_compact_label(
     if sds_data:
         max_w_left = (lx1 - lx0) - 2 * pad
         storage_text = sds_data.get("storage") or "N/A"
-        disposal_text = sds_data.get("disposal") or "N/A"
+        disposal_text = DISPOSAL_BOILERPLATE
         available_h = left_content_bottom - (directions_bottom + int(0.01 * H))
 
         def _measure_storage_block(scale):
@@ -976,7 +976,7 @@ def render_label(
             "hazard_statements": [{"text": "NON-HAZARDOUS"}],
             "precautionary_statements": [{"text": "NON-HAZARDOUS", "code": "P000"}],
             "storage": tds_storage_info or "Keep it in the original container.",
-            "disposal": "Dispose of waste materials in accordance with applicable local and national laws and regulations.",
+            "disposal": DISPOSAL_BOILERPLATE,
             "ingredients": [], "pictograms": [],
         }
         if size_label and not str(size_label).upper().startswith("SIZE:"):
@@ -1739,7 +1739,7 @@ def render_label(
         if category == "Tape":
             left_sections = left_sections + [
                 Section("STORAGE", sds_data.get("storage") or "N/A", kind="text", protected=True),
-                Section("WASTE DISPOSAL", sds_data.get("disposal") or "N/A", kind="text", protected=True),
+                Section("WASTE DISPOSAL", DISPOSAL_BOILERPLATE, kind="text", protected=True),
             ]
     elif category == "Tape":
         body_font = _font("regular", body_font_size)
@@ -1780,7 +1780,7 @@ def render_label(
     ]
     if sds_data and category != "Tape":
         remaining_sections.append(Section("STORAGE", sds_data.get("storage") or "N/A", kind="text", protected=True))
-        remaining_sections.append(Section("WASTE DISPOSAL", sds_data.get("disposal") or "N/A", kind="text", protected=True))
+        remaining_sections.append(Section("WASTE DISPOSAL", DISPOSAL_BOILERPLATE, kind="text", protected=True))
 
     dropped_content = {"left": [], "right": []}
 
@@ -2375,7 +2375,7 @@ def render_tape_label(
     # boilerplate -- not conditional on sds_data, since tape genuinely
     # never has an SDS to override it with.
     storage_text = tds_storage_info or (sds_data or {}).get("storage") or "Keep it in the original container."
-    disposal_text = "Dispose of waste materials in accordance with applicable local and national laws and regulations."
+    disposal_text = DISPOSAL_BOILERPLATE
     ingredients = (sds_data or {}).get("ingredients") or [] if sds_data else []
     contains_lines = [f"{ing['chemical_name']}   CAS #: {ing['cas_number']}" for ing in ingredients] or ["NON-HAZARDOUS"]
     middle_sections = [

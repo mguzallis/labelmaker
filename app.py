@@ -8,6 +8,7 @@ the extracted text, and generate the label.
 Run with: streamlit run app.py
 """
 
+from layout_config import DISPOSAL_BOILERPLATE
 import io
 import os
 import re
@@ -139,7 +140,7 @@ def _save_upload_to_tmp(uploaded_file):
 
 
 st.set_page_config(page_title="Forza Label Generator", layout="wide")
-APP_BUILD = "2026-11-19 latest SDS only v24"   # shown at the bottom of the page so a stale deploy is easy to spot
+APP_BUILD = "2026-12-01 boilerplate disposal v25"   # shown at the bottom of the page so a stale deploy is easy to spot
 
 
 def _load_brand_fonts_css():
@@ -607,7 +608,7 @@ with left:
             for p in st.session_state.sds_data.get("precautionary_statements", []):
                 st.write(f"- {p['text']}")
             st.write("**Storage:**", st.session_state.sds_data.get("storage"))
-            st.write("**Disposal:**", st.session_state.sds_data.get("disposal"))
+            st.write("**Disposal:**", DISPOSAL_BOILERPLATE, "(standard text on every label)")
 
     if st.session_state.sds_data is not None:
         force_exclude_response = st.checkbox(

@@ -12,6 +12,7 @@ import re
 
 from PIL import Image, ImageDraw, ImageOps
 
+from layout_config import DISPOSAL_BOILERPLATE
 from layout_config import (
     COLOR_NAVY, COLOR_GREY_BOX, COLOR_WHITE, COLOR_DARK_TEXT,
     CATEGORY_ACCENT_COLOR, CATEGORY_LOGO, VERTICAL_BADGE_TEXT_COLOR, DEFAULT_BADGE_TEXT_COLOR,
@@ -140,7 +141,7 @@ def render_small_label(
     # left box, which has the room (the right box carries the directions).
     if sds.get("storage"):
         left_sections.append(Section("STORAGE", sds["storage"], kind="text", protected=True))
-    disposal = re.sub(r"^\s*Product\s+(?=Dispose)", "", sds.get("disposal") or "", flags=re.I).strip()
+    disposal = DISPOSAL_BOILERPLATE
     if disposal:
         left_sections.append(Section("WASTE DISPOSAL", disposal, kind="text", protected=True))
     left_sections.append(Section("", SEE_SDS_LINE, kind="text", body_bold=True, protected=True))
