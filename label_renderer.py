@@ -1069,7 +1069,9 @@ def render_label(
 
         # 8x8 canvases are 4/3 taller than 8x6 for the same width, so the badge box is 4/3 taller;
         # the icon is sized/placed in 8x6-equivalent terms (k = 0.75) so it matches the other sizes.
-        _ik = 0.75 if dimension_group == "8x8" else 1.0
+        _ik = 0.75 if dimension_group == "8x8" else 1.0           # horizontal offset factor
+        _iks = (1.5 / 1.733) if dimension_group == "8x8" else 1.0  # icon size factor: spans the full box height, like 8x6
+        _ikt = (0.45 / 0.605) if dimension_group == "8x8" else 1.0 # icon top-offset factor
         # --- Badge: white box with the product code + optional color, two
         # lines, sized and spaced per exact measurements taken from a real
         # reference label (T-OS166 / WHITE) -- this is the widest product
@@ -1086,7 +1088,7 @@ def render_label(
         # narrow just the drawn box's right edge here so it tucks fully
         # behind the icon, without changing bx1 for icon/text positioning
         # below (which already tested well at the current position).
-        if vertical_name in ("Composites", "Transportation"):
+        if vertical_name in ("Composites", "Transportation") or (dimension_group == "8x8" and vertical_name in ("Industrial", "Construction")):
             # A circle's left edge curves INWARD (rightward) away from its
             # own vertical center -- using the center's x-position (the
             # circle's widest point) to narrow the box left a visible
@@ -1097,23 +1099,23 @@ def render_label(
             # box's full height, using the circle equation directly.
             import math
             _box_h_for_icon = by1 - by0
-            _icon_size_for_box = int(_box_h_for_icon * 1.733 * 1.15 * _ik)
+            _icon_size_for_box = int(_box_h_for_icon * 1.733 * (1.15 if vertical_name == "Composites" else 0.97) * _iks)
             _icon_radius = _icon_size_for_box / 2
             _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52 * _ik
             if vertical_name == "Transportation":
                 # Pop-out icon: replicate the icon placement used further down, then use the
                 # circle's measured position inside the artwork (centre 0.457/0.499, radius
                 # 0.378 of the image) so the box tucks fully behind the visible circle.
-                _base = int(_box_h_for_icon * 1.733 * _ik)
+                _base = int(_box_h_for_icon * 1.733 * _iks)
                 _big = int(_base * 1.2)
                 _shift = int(0.028 * W) if dimension_group == "8x6" else 0
                 _ix = int(bx1 - _box_h_for_icon * 0.52 * _ik + _shift - _base / 2) - (_big - _base) // 2
-                _iy = int(by0 - _box_h_for_icon * 0.605 * _ik) - (_big - _base) // 2
+                _iy = int(by0 - _box_h_for_icon * 0.605 * _ikt) - (_big - _base) // 2
                 _ccx, _ccy, _cr = _ix + 0.457 * _big, _iy + 0.499 * _big, 0.378 * _big * 0.95
                 _dyt = by1 - _ccy
                 _box_draw_bx1 = int(_ccx - (math.sqrt(_cr ** 2 - _dyt ** 2) if abs(_dyt) < _cr else _cr))
             else:
-                _icon_top_for_box = by0 - _box_h_for_icon * 0.605 * _ik
+                _icon_top_for_box = by0 - _box_h_for_icon * 0.605 * _ikt
                 _icon_center_y_for_box = _icon_top_for_box + _icon_radius
                 _dy = by1 - _icon_center_y_for_box
                 if abs(_dy) < _icon_radius:
@@ -1138,7 +1140,7 @@ def render_label(
         # available width (vx0 to the icon's left edge) is known before
         # the icon itself is drawn -- per direct feedback, the name should
         # stretch to meet the icon, matching the real reference.
-        _vn_icon_size = box_h * 1.733 * _ik
+        _vn_icon_size = box_h * 1.733 * _iks
         # Transportation 8x6: the manual label sits the icon ~0.028*W further right, which gives
         # the vertical name and the product code more room.
         _icon_shift_x = int(0.028 * W) if (vertical_name == "Transportation" and dimension_group == "8x6") else 0
@@ -1228,9 +1230,9 @@ def render_label(
             icon_x, icon_y, icon_x1, icon_y1 = measured_icon
             icon_size = icon_x1 - icon_x
         else:
-            _icon_size_ratio = 1.733 * _ik
+            _icon_size_ratio = 1.733 * _iks
             icon_size = int(box_h * _icon_size_ratio)
-            icon_top_offset = box_h * 0.605 * _ik
+            icon_top_offset = box_h * 0.605 * _ikt
             icon_center_x = bx1 - box_h * 0.52 * _ik + _icon_shift_x
             icon_x = int(icon_center_x - icon_size / 2)
             icon_y = int(by0 - icon_top_offset)
