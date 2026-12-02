@@ -1148,6 +1148,9 @@ def render_label(
         # scales with the badge box height too, rather than a small fixed
         # size that didn't visually match the badge's own scale.
         vx0, _, _, _ = zone_px("vertical_name", W, H)
+        _vn_flush = vertical_name == "Transportation" and dimension_group == "8x8"
+        if _vn_flush:
+            vx0 = bx0   # flush with the white box's left edge (ink aligned below)
         box_h = by1 - by0
         # Same icon-position formula used below, inlined here so the
         # available width (vx0 to the icon's left edge) is known before
@@ -1175,7 +1178,7 @@ def render_label(
         vy0 = by0 - vert_name_gap - (vn_bbox[3] - vn_bbox[1]) - vn_bbox[1]
         # (no drop shadow on the vertical name)
         draw = ImageDraw.Draw(canvas)
-        draw.text((vx0, vy0), vertical_name, font=vert_name_font, fill=COLOR_WHITE)
+        draw.text((vx0 - (vn_bbox[0] if _vn_flush else 0), vy0), vertical_name, font=vert_name_font, fill=COLOR_WHITE)
 
     # badge_box bounds are needed below regardless of which branch ran
     # (the product code text still has to be positioned/sized against the
