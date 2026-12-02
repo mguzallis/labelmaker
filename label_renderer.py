@@ -1123,7 +1123,10 @@ def render_label(
         # the icon itself is drawn -- per direct feedback, the name should
         # stretch to meet the icon, matching the real reference.
         _vn_icon_size = box_h * (1.733 if dimension_group != "8x8" else 1.733 * 0.85)
-        _vn_icon_center_x = bx1 - box_h * 0.52
+        # Transportation 8x6: the manual label sits the icon ~0.028*W further right, which gives
+        # the vertical name and the product code more room.
+        _icon_shift_x = int(0.028 * W) if (vertical_name == "Transportation" and dimension_group == "8x6") else 0
+        _vn_icon_center_x = bx1 - box_h * 0.52 + _icon_shift_x
         _vn_icon_left = _vn_icon_center_x - _vn_icon_size / 2
         vert_name_avail_w = max(_vn_icon_left - vx0, 1)
         vert_name_max_h = (by1 - by0) * 0.55
@@ -1212,7 +1215,7 @@ def render_label(
             _icon_size_ratio = 1.733 if dimension_group != "8x8" else 1.733 * 0.85
             icon_size = int(box_h * _icon_size_ratio)
             icon_top_offset = box_h * 0.605
-            icon_center_x = bx1 - box_h * 0.52
+            icon_center_x = bx1 - box_h * 0.52 + _icon_shift_x
             icon_x = int(icon_center_x - icon_size / 2)
             icon_y = int(by0 - icon_top_offset)
 
