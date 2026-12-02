@@ -239,7 +239,7 @@ BADGE_ZONES_BY_VERTICAL = {
     # position to measure, so this one deliberately has no entry and
     # falls back to Marine's.
     ('Transportation','8x6'): (0.4898, 0.1894, 0.8538, 0.3238),
-    ('Transportation','8x8'): (0.5054, 0.2352, 0.8380, 0.3274),
+    ('Transportation','8x8'): (0.5054, 0.2352, 0.8930, 0.3274),
     ('Transportation','6x4'): (0.4905, 0.1552, 0.8530, 0.3059),
     ('Transportation','8.25x6.25'): (0.4918, 0.1756, 0.8702, 0.3140),
     ('Composites','8x6'): (0.4894, 0.1866, 0.8538, 0.3211),

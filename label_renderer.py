@@ -1056,7 +1056,7 @@ def render_label(
             (zone_px("orange_bar_right", W, H), box_corner_radius_preview),
             (zone_px("box_left", W, H), box_corner_radius_preview),
             (zone_px("box_right", W, H), box_corner_radius_preview),
-            (zone_px("badge", W, H), badge_corner_radius_preview),
+            ((badge_zone_px(vertical_name, dimension_group, W, H) if (vertical_name == "Transportation" and dimension_group == "8x8") else zone_px("badge", W, H)), badge_corner_radius_preview),
         ]
         for (bx0, by0, bx1, by1), radius in _sh_boxes:
             shadow_draw.rounded_rectangle(
@@ -1072,6 +1072,9 @@ def render_label(
         _ik = 0.75 if dimension_group == "8x8" else 1.0           # horizontal offset factor
         _iks = (1.5 / 1.733) if dimension_group == "8x8" else 1.0  # icon size factor: spans the full box height, like 8x6
         _ikt = (0.45 / 0.605) if dimension_group == "8x8" else 1.0 # icon top-offset factor
+        if vertical_name == "Transportation" and dimension_group == "8x8":
+            # matched to the real manual 28oz T-OS151 label: shorter white bar, ~360px circle overlapping its right end
+            _iks, _ikt = 0.94, 0.845
         # --- Badge: white box with the product code + optional color, two
         # lines, sized and spaced per exact measurements taken from a real
         # reference label (T-OS166 / WHITE) -- this is the widest product
@@ -1079,6 +1082,8 @@ def render_label(
         # ceiling other codes must fit within, shrinking font size if needed
         # rather than ever exceeding it.
         bx0, by0, bx1, by1 = zone_px("badge", W, H)
+        if vertical_name == "Transportation" and dimension_group == "8x8":
+            bx0, by0, bx1, by1 = badge_zone_px(vertical_name, dimension_group, W, H)
         # Measured directly off the reference: corner radius is ~10% of the
         # box's OWN height, not a fraction of the full canvas -- using H made
         # the ratio drift on different canvas/box proportions.
@@ -1183,6 +1188,8 @@ def render_label(
     # position anyway. Computed BEFORE the logo below, since the logo's
     # own alignment depends on this same vertical-specific position.
     if using_baked_background and dimension_group is not None:
+        bx0, by0, bx1, by1 = badge_zone_px(vertical_name, dimension_group, W, H)
+    elif vertical_name == "Transportation" and dimension_group == "8x8":
         bx0, by0, bx1, by1 = badge_zone_px(vertical_name, dimension_group, W, H)
     else:
         bx0, by0, bx1, by1 = zone_px("badge", W, H)
