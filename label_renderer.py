@@ -1083,7 +1083,7 @@ def render_label(
         # narrow just the drawn box's right edge here so it tucks fully
         # behind the icon, without changing bx1 for icon/text positioning
         # below (which already tested well at the current position).
-        if vertical_name == "Composites":
+        if vertical_name in ("Composites", "Transportation"):
             # A circle's left edge curves INWARD (rightward) away from its
             # own vertical center -- using the center's x-position (the
             # circle's widest point) to narrow the box left a visible
@@ -1097,14 +1097,27 @@ def render_label(
             _icon_size_for_box = int(_box_h_for_icon * 1.733 * 1.15)
             _icon_radius = _icon_size_for_box / 2
             _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52
-            _icon_top_for_box = by0 - _box_h_for_icon * 0.605
-            _icon_center_y_for_box = _icon_top_for_box + _icon_radius
-            _dy = by1 - _icon_center_y_for_box
-            if abs(_dy) < _icon_radius:
-                _dx = math.sqrt(_icon_radius ** 2 - _dy ** 2)
-                _box_draw_bx1 = int(_icon_center_x_for_box - _dx)
+            if vertical_name == "Transportation":
+                # Pop-out icon: replicate the icon placement used further down, then use the
+                # circle's measured position inside the artwork (centre 0.457/0.499, radius
+                # 0.378 of the image) so the box tucks fully behind the visible circle.
+                _base = int(_box_h_for_icon * (1.733 if dimension_group != "8x8" else 1.733 * 0.85))
+                _big = int(_base * 1.2)
+                _shift = int(0.028 * W) if dimension_group == "8x6" else 0
+                _ix = int(bx1 - _box_h_for_icon * 0.52 + _shift - _base / 2) - (_big - _base) // 2
+                _iy = int(by0 - _box_h_for_icon * 0.605) - (_big - _base) // 2
+                _ccx, _ccy, _cr = _ix + 0.457 * _big, _iy + 0.499 * _big, 0.378 * _big * 0.95
+                _dyt = by1 - _ccy
+                _box_draw_bx1 = int(_ccx - (math.sqrt(_cr ** 2 - _dyt ** 2) if abs(_dyt) < _cr else _cr))
             else:
-                _box_draw_bx1 = int(_icon_center_x_for_box - _icon_radius)
+                _icon_top_for_box = by0 - _box_h_for_icon * 0.605
+                _icon_center_y_for_box = _icon_top_for_box + _icon_radius
+                _dy = by1 - _icon_center_y_for_box
+                if abs(_dy) < _icon_radius:
+                    _dx = math.sqrt(_icon_radius ** 2 - _dy ** 2)
+                    _box_draw_bx1 = int(_icon_center_x_for_box - _dx)
+                else:
+                    _box_draw_bx1 = int(_icon_center_x_for_box - _icon_radius)
         else:
             _box_draw_bx1 = bx1
         draw.rounded_rectangle([bx0, by0, _box_draw_bx1, by1], radius=corner_radius, fill=COLOR_WHITE)
