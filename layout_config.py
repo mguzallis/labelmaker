@@ -36,6 +36,10 @@ COLOR_DARK_TEXT = (30, 30, 30)
 # other vertical defaults to navy until confirmed the same way.
 VERTICAL_BADGE_TEXT_COLOR = {
     "Marine": (19, 120, 117),  # #137875 -- confirmed against a real Marine label (MC736)
+    # Product code takes the vertical's colour (Industrial stays the default navy).
+    "Transportation": (184, 45, 50),   # red -- sampled from the manual T-OS151 label
+    "Construction": (241, 168, 79),    # amber -- measured from real tape labels
+    "Insulation": (208, 21, 125),      # magenta -- measured from real tape labels
 }
 DEFAULT_BADGE_TEXT_COLOR = COLOR_NAVY
 
