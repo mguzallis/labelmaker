@@ -1104,7 +1104,7 @@ def render_label(
             _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52 * _ik
             if vertical_name == "Transportation":
                 # Pop-out icon: replicate the icon placement used further down, then use the
-                # circle's measured position inside the artwork (centre 0.457/0.499, radius
+                # circle's measured position inside the artwork (centre 0.462/0.499, radius
                 # 0.378 of the image) so the box tucks fully behind the visible circle.
                 _base = int(_box_h_for_icon * 1.733 * _iks)
                 _shift = int(0.028 * W) if dimension_group == "8x6" else 0
@@ -1112,14 +1112,14 @@ def render_label(
                 _ty = int(by0 - _box_h_for_icon * 0.605 * _ikt) + _base / 2
                 if dimension_group == "8x8":
                     # circle fills the same fraction of the icon box as Industrial/Construction
-                    _big = int(_base / (2 * 0.378))
+                    _big = int(_base / (2 * 0.3817))
                     _ccx, _ccy = _tx, _ty
                     _cr = _base / 2 * 0.95
                 else:
                     _big = int(_base * 1.2)
                     _ix = int(_tx - _base / 2) - (_big - _base) // 2
                     _iy = int(_ty - _base / 2) - (_big - _base) // 2
-                    _ccx, _ccy, _cr = _ix + 0.457 * _big, _iy + 0.499 * _big, 0.378 * _big * 0.95
+                    _ccx, _ccy, _cr = _ix + 0.462 * _big, _iy + 0.499 * _big, 0.3817 * _big * 0.95
                 _dyt = by1 - _ccy
                 _box_draw_bx1 = int(_ccx - (math.sqrt(_cr ** 2 - _dyt ** 2) if abs(_dyt) < _cr else _cr))
             else:
@@ -1252,9 +1252,9 @@ def render_label(
                 if dimension_group == "8x8":
                     # circle diameter = icon_size (same as the other verticals): enlarge so the circle
                     # (0.756 of the art) fills icon_size, and centre that circle on the usual spot.
-                    _big = int(icon_size / (2 * 0.378))
+                    _big = int(icon_size / (2 * 0.3817))
                     _cx, _cy = icon_x + icon_size / 2, icon_y + icon_size / 2
-                    icon_x = int(_cx - 0.457 * _big)
+                    icon_x = int(_cx - 0.462 * _big)
                     icon_y = int(_cy - 0.499 * _big)
                 else:
                     _big = int(icon_size * 1.2)
