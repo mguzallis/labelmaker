@@ -2308,7 +2308,7 @@ def render_tape_label(
             ok = [c for c in cands if c[0][0] >= best_sz * 0.9]
             cands = [min(ok, key=lambda c: (c[1], c[0][2] != y_ref, -c[0][0]))]
     if not cands:
-        cands = [((PN_MIN, (product_name,), y_asc), 1)]
+        cands = [((PN_MIN, (product_name,), (y_ref if name_ref else yA)), 1)]
     best_size = max(c[0][0] for c in cands)
     # Prefer fewer lines unless more lines buys a clearly larger name.
     pn_size, lines, pn_y0 = min((c for c in cands if c[0][0] >= best_size * 0.9), key=lambda c: (c[1], -c[0][0]))[0]
