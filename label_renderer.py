@@ -85,6 +85,20 @@ def split_response_precautions(precautionary_statements):
     return non_response, response
 
 
+def _glue_temp_units(words):
+    """Keep a temperature unit with its number: "86 °F" / "30 °C" must never
+    wrap between the number and the degree sign, or between the sign and the letter."""
+    out = []
+    for w in words:
+        if out and (w in ("°", "º", "˚") or re.fullmatch(r"[°º˚]\s*[CFcf][.,;)]*", w)):
+            out[-1] += " " + w
+        elif out and out[-1][-1:] in "°º˚" and re.fullmatch(r"[CFcf][.,;)]*", w):
+            out[-1] += " " + w
+        else:
+            out.append(w)
+    return out
+
+
 def _measure_wrapped_lines(text, font, max_width):
     """Return the wrapped lines for text at this font/width, without
     drawing. Measures each candidate line's ACTUAL rendered pixel width
@@ -95,7 +109,7 @@ def _measure_wrapped_lines(text, font, max_width):
     a character-count estimate would calibrate against, which caused
     systematic premature wrapping (breaking a line with room left for
     another word or two)."""
-    words = text.split()
+    words = _glue_temp_units(text.split())
     if not words:
         return []
     lines = []
