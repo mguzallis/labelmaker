@@ -1067,6 +1067,9 @@ def render_label(
         canvas = Image.alpha_composite(canvas.convert("RGBA"), shadow_layer).convert("RGB")
         draw = ImageDraw.Draw(canvas)
 
+        # 8x8 canvases are 4/3 taller than 8x6 for the same width, so the badge box is 4/3 taller;
+        # the icon is sized/placed in 8x6-equivalent terms (k = 0.75) so it matches the other sizes.
+        _ik = 0.75 if dimension_group == "8x8" else 1.0
         # --- Badge: white box with the product code + optional color, two
         # lines, sized and spaced per exact measurements taken from a real
         # reference label (T-OS166 / WHITE) -- this is the widest product
@@ -1094,23 +1097,23 @@ def render_label(
             # box's full height, using the circle equation directly.
             import math
             _box_h_for_icon = by1 - by0
-            _icon_size_for_box = int(_box_h_for_icon * 1.733 * 1.15)
+            _icon_size_for_box = int(_box_h_for_icon * 1.733 * 1.15 * _ik)
             _icon_radius = _icon_size_for_box / 2
-            _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52
+            _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52 * _ik
             if vertical_name == "Transportation":
                 # Pop-out icon: replicate the icon placement used further down, then use the
                 # circle's measured position inside the artwork (centre 0.457/0.499, radius
                 # 0.378 of the image) so the box tucks fully behind the visible circle.
-                _base = int(_box_h_for_icon * (1.733 if dimension_group != "8x8" else 1.733 * 0.85))
+                _base = int(_box_h_for_icon * 1.733 * _ik)
                 _big = int(_base * 1.2)
                 _shift = int(0.028 * W) if dimension_group == "8x6" else 0
-                _ix = int(bx1 - _box_h_for_icon * 0.52 + _shift - _base / 2) - (_big - _base) // 2
-                _iy = int(by0 - _box_h_for_icon * 0.605) - (_big - _base) // 2
+                _ix = int(bx1 - _box_h_for_icon * 0.52 * _ik + _shift - _base / 2) - (_big - _base) // 2
+                _iy = int(by0 - _box_h_for_icon * 0.605 * _ik) - (_big - _base) // 2
                 _ccx, _ccy, _cr = _ix + 0.457 * _big, _iy + 0.499 * _big, 0.378 * _big * 0.95
                 _dyt = by1 - _ccy
                 _box_draw_bx1 = int(_ccx - (math.sqrt(_cr ** 2 - _dyt ** 2) if abs(_dyt) < _cr else _cr))
             else:
-                _icon_top_for_box = by0 - _box_h_for_icon * 0.605
+                _icon_top_for_box = by0 - _box_h_for_icon * 0.605 * _ik
                 _icon_center_y_for_box = _icon_top_for_box + _icon_radius
                 _dy = by1 - _icon_center_y_for_box
                 if abs(_dy) < _icon_radius:
@@ -1135,11 +1138,11 @@ def render_label(
         # available width (vx0 to the icon's left edge) is known before
         # the icon itself is drawn -- per direct feedback, the name should
         # stretch to meet the icon, matching the real reference.
-        _vn_icon_size = box_h * (1.733 if dimension_group != "8x8" else 1.733 * 0.85)
+        _vn_icon_size = box_h * 1.733 * _ik
         # Transportation 8x6: the manual label sits the icon ~0.028*W further right, which gives
         # the vertical name and the product code more room.
         _icon_shift_x = int(0.028 * W) if (vertical_name == "Transportation" and dimension_group == "8x6") else 0
-        _vn_icon_center_x = bx1 - box_h * 0.52 + _icon_shift_x
+        _vn_icon_center_x = bx1 - box_h * 0.52 * _ik + _icon_shift_x
         _vn_icon_left = _vn_icon_center_x - _vn_icon_size / 2
         vert_name_avail_w = max(_vn_icon_left - vx0, 1)
         vert_name_max_h = (by1 - by0) * 0.55
@@ -1225,10 +1228,10 @@ def render_label(
             icon_x, icon_y, icon_x1, icon_y1 = measured_icon
             icon_size = icon_x1 - icon_x
         else:
-            _icon_size_ratio = 1.733 if dimension_group != "8x8" else 1.733 * 0.85
+            _icon_size_ratio = 1.733 * _ik
             icon_size = int(box_h * _icon_size_ratio)
-            icon_top_offset = box_h * 0.605
-            icon_center_x = bx1 - box_h * 0.52 + _icon_shift_x
+            icon_top_offset = box_h * 0.605 * _ik
+            icon_center_x = bx1 - box_h * 0.52 * _ik + _icon_shift_x
             icon_x = int(icon_center_x - icon_size / 2)
             icon_y = int(by0 - icon_top_offset)
 
@@ -1933,7 +1936,8 @@ def render_label(
     if category in ("Adhesive", "Sealant") and not using_baked_background:
         usa_x0, usa_y0, usa_x1, usa_y1 = zone_px("made_in_usa", W, H)
         usa_badge = Image.open("assets/made_in_usa_badge.png").convert("RGBA")
-        avail_w, avail_h = usa_x1 - usa_x0, usa_y1 - usa_y0
+        _Hs = min(H, W * 0.75)   # 8x6-equivalent height: keeps the badge/disclaimer the same physical size on 8x8
+        avail_w, avail_h = usa_x1 - usa_x0, int((usa_y1 - usa_y0) * _Hs / H)
         scale = min(avail_w / usa_badge.width, avail_h / usa_badge.height)
         badge_w, badge_h = int(usa_badge.width * scale), int(usa_badge.height * scale)
         usa_badge_resized = usa_badge.resize((badge_w, badge_h))
@@ -1947,13 +1951,13 @@ def render_label(
 
         # Exact two-line break, matching the real label word-for-word
         # (not auto-wrapped, which squeezed it to three cramped lines).
-        disclaimer_font = _font("regular", int(0.011 * H))
+        disclaimer_font = _font("regular", int(0.011 * _Hs))
         disclaimer_line_h = int(disclaimer_font.size * 1.2)
         disclaimer_lines = [
             "*Manufactured in the USA with domestic",
             "and limited foreign- sourced components.",
         ]
-        disclaimer_y = usa_y0 + badge_h + int(0.006 * H)
+        disclaimer_y = usa_y0 + badge_h + int(0.006 * _Hs)
         for line in disclaimer_lines:
             line_w = disclaimer_font.getlength(line)
             line_x = gap_center_x - line_w / 2
