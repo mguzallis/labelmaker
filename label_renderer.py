@@ -1220,7 +1220,14 @@ def render_label(
             icon_y = int(by0 - icon_top_offset)
 
         if not using_baked_background:
-            icon_img = Image.open(badge_icon_path).convert("RGBA").resize((icon_size, icon_size))
+            if str(badge_icon_path).endswith("_original.png"):
+                # Pop-out artwork (truck extends past its circle): the circle fills only ~83% of the
+                # image, so enlarge about the centre to keep the circle the same size as other icons.
+                _big = int(icon_size * 1.2)
+                icon_x -= (_big - icon_size) // 2
+                icon_y -= (_big - icon_size) // 2
+                icon_size = _big
+            icon_img = Image.open(badge_icon_path).convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)
 
             # Soft drop shadow behind the icon -- matches the same offset/blur
             # style already used for the boxes/bars, replacing the flat grey

@@ -63,7 +63,7 @@ BADGE_ICONS = {
     "Foam": "vertical_badge_icons/Foam.png",
     "Industrial": "vertical_badge_icons/Industrial.png",
     "Marine": "vertical_badge_icons/Marine.png",
-    "Transportation": "vertical_badge_icons/Transportation.png",
+    "Transportation": "vertical_badge_icons/Transportation_original.png",
 }
 DEFAULT_BADGE_ICON = "vertical_badge_icons/Construction.png"
 
@@ -140,7 +140,7 @@ def _save_upload_to_tmp(uploaded_file):
 
 
 st.set_page_config(page_title="Forza Label Generator", layout="wide")
-APP_BUILD = "2026-12-02 proportional centered code v31"   # shown at the bottom of the page so a stale deploy is easy to spot
+APP_BUILD = "2026-12-02 transportation pop-out icon v32"   # shown at the bottom of the page so a stale deploy is easy to spot
 
 
 def _load_brand_fonts_css():
