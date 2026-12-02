@@ -1259,7 +1259,7 @@ def render_label(
     # out exactly on paper. Trading a slightly smaller font for
     # reliably staying contained.
     full_avail_w = (icon_x - right_pad) - text_x0
-    avail_w = full_avail_w * 0.9
+    avail_w = full_avail_w * 0.96   # was 0.9: the code now runs nearly edge to edge like the manual labels
 
     # Both ratios measured directly against the reference image's actual
     # rendered glyph bounding boxes (not PIL's requested font-size, which
@@ -1384,6 +1384,10 @@ def render_label(
             # hugging the top with a big hole above the colour word.
             _cb = code_font.getbbox(product_code)
             _code_ink_h = _cb[3] - _cb[1]
+            # Manual labels run the code taller than its natural proportions: stretch it
+            # vertically up to the full code height (54% of the badge box), at most 1.3x.
+            _code_stretch = min(max(box_h * 0.54 / max(_code_ink_h, 1), 1.0), 1.3)
+            _code_ink_h = _code_ink_h * _code_stretch
             _gap_ref = color_y - code_y - box_h * 0.54
             if _gap_ref > 0:
                 code_y = max(code_y, color_y - _gap_ref - _code_ink_h)
@@ -1398,7 +1402,17 @@ def render_label(
         # consistently regardless of how long the actual code is.
         code_w_natural = code_font.getlength(product_code)
         code_x0 = text_x0 + (full_avail_w - code_w_natural) / 2
-        code_w_actual = _draw_fixed_size_text(product_code, code_font, code_x0, code_y, badge_text_color)
+        if _code_stretch > 1.001:
+            _cb = code_font.getbbox(product_code)
+            _pad = 3
+            _lw, _lh = (_cb[2] - _cb[0]) + 2 * _pad, (_cb[3] - _cb[1]) + 2 * _pad
+            _layer = Image.new("RGBA", (_lw, _lh), (0, 0, 0, 0))
+            ImageDraw.Draw(_layer).text((_pad - _cb[0], _pad - _cb[1]), product_code, font=code_font, fill=tuple(badge_text_color) + (255,))
+            _layer = _layer.resize((_lw, int(round(_lh * _code_stretch))), Image.LANCZOS)
+            canvas.paste(_layer, (int(round(code_x0 + _cb[0] - _pad)), int(round(code_y - _pad * _code_stretch))), _layer)
+            code_w_actual = code_font.getlength(product_code)
+        else:
+            code_w_actual = _draw_fixed_size_text(product_code, code_font, code_x0, code_y, badge_text_color)
         # WHITE centers under the CODE's ACTUAL rendered position/width.
         color_w_actual = color_font.getlength(badge_color)
         color_x0 = code_x0 + code_w_actual / 2 - color_w_actual / 2
