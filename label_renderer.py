@@ -1376,21 +1376,15 @@ def render_label(
         code_y = by0 + top_margin
         color_y = code_y + code_glyph_h + line_gap
         if _industrial_color_layout:
-            code_y = by0 + box_h * 0.10
-            color_y = by1 - box_h * 0.05 - color_glyph_h
-            # A long code (T-OS151, C-OA5...) is width-limited and renders shorter than the
-            # 54%-of-box target. Keep the code-to-colour gap the same as the full-height case
-            # (like OS2) by sitting the code's bottom edge there, instead of leaving it
-            # hugging the top with a big hole above the colour word.
+            # Natural proportions (no stretching). Centre the code + colour word as one block
+            # between the box's top and bottom edges, with a modest fixed gap between them.
             _cb = code_font.getbbox(product_code)
             _code_ink_h = _cb[3] - _cb[1]
-            # Manual labels run the code taller than its natural proportions: stretch it
-            # vertically up to the full code height (54% of the badge box), at most 1.3x.
-            _code_stretch = min(max(box_h * 0.54 / max(_code_ink_h, 1), 1.0), 1.3)
-            _code_ink_h = _code_ink_h * _code_stretch
-            _gap_ref = color_y - code_y - box_h * 0.54
-            if _gap_ref > 0:
-                code_y = max(code_y, color_y - _gap_ref - _code_ink_h)
+            _gap = max(line_gap, box_h * 0.06)
+            _block_h = _code_ink_h + _gap + color_glyph_h
+            code_y = by0 + (box_h - _block_h) / 2
+            color_y = code_y + _code_ink_h + _gap
+        _code_stretch = 1.0
 
         # Center the code's ACTUAL rendered width within the available
         # space (text_x0 to icon_x), rather than always left-anchoring at
