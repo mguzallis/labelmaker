@@ -1093,7 +1093,7 @@ def render_label(
         # narrow just the drawn box's right edge here so it tucks fully
         # behind the icon, without changing bx1 for icon/text positioning
         # below (which already tested well at the current position).
-        if vertical_name in ("Composites", "Transportation", "Marine") or (dimension_group == "8x8" and vertical_name in ("Industrial", "Construction")):
+        if vertical_name in ("Composites", "Transportation", "Marine", "Insulation") or (dimension_group == "8x8" and vertical_name in ("Industrial", "Construction")):
             # A circle's left edge curves INWARD (rightward) away from its
             # own vertical center -- using the center's x-position (the
             # circle's widest point) to narrow the box left a visible
@@ -1107,7 +1107,7 @@ def render_label(
             _icon_size_for_box = int(_box_h_for_icon * 1.733 * (1.15 if vertical_name == "Composites" else 0.97) * _iks)
             _icon_radius = _icon_size_for_box / 2
             _icon_center_x_for_box = bx1 - _box_h_for_icon * 0.52 * _ik
-            if vertical_name == "Transportation":
+            if vertical_name in ("Transportation", "Insulation"):
                 # Pop-out icon: replicate the icon placement used further down, then use the
                 # circle's measured position inside the artwork (centre 0.462/0.499, radius
                 # 0.378 of the image) so the box tucks fully behind the visible circle.

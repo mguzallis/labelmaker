@@ -58,7 +58,7 @@ TAPE_BACKGROUNDS = {
 # no placeholders needed.
 BADGE_ICONS = {
     "Construction": "vertical_badge_icons/Construction.png",
-    "Insulation": "vertical_badge_icons/Insulation.png",
+    "Insulation": "vertical_badge_icons/Insulation_original.png",
     "Composites": "vertical_badge_icons/Composites.png",
     "Foam": "vertical_badge_icons/Foam.png",
     "Industrial": "vertical_badge_icons/Industrial.png",
@@ -140,7 +140,7 @@ def _save_upload_to_tmp(uploaded_file):
 
 
 st.set_page_config(page_title="Forza Label Generator", layout="wide")
-APP_BUILD = "2026-12-03 marine dynamic footer+disclaimer v40"   # shown at the bottom of the page so a stale deploy is easy to spot
+APP_BUILD = "2026-12-03 insulation pop-out badge v41"   # shown at the bottom of the page so a stale deploy is easy to spot
 
 
 def _load_brand_fonts_css():
