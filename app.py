@@ -140,7 +140,7 @@ def _save_upload_to_tmp(uploaded_file):
 
 
 st.set_page_config(page_title="Forza Label Generator", layout="wide")
-APP_BUILD = "2026-12-03 insulation pop-out badge v41"   # shown at the bottom of the page so a stale deploy is easy to spot
+APP_BUILD = "2026-12-03 marine badge ring fixed v42"   # shown at the bottom of the page so a stale deploy is easy to spot
 
 
 def _load_brand_fonts_css():
