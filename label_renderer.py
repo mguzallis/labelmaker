@@ -1093,7 +1093,7 @@ def render_label(
         # narrow just the drawn box's right edge here so it tucks fully
         # behind the icon, without changing bx1 for icon/text positioning
         # below (which already tested well at the current position).
-        if vertical_name in ("Composites", "Transportation") or (dimension_group == "8x8" and vertical_name in ("Industrial", "Construction")):
+        if vertical_name in ("Composites", "Transportation", "Marine") or (dimension_group == "8x8" and vertical_name in ("Industrial", "Construction")):
             # A circle's left edge curves INWARD (rightward) away from its
             # own vertical center -- using the center's x-position (the
             # circle's widest point) to narrow the box left a visible

@@ -212,6 +212,12 @@ for dim in ["8x6", "8x8", "6x4", "8.25x6.25"]:
     register_template("Adhesive", "Transportation", dim, "DYNAMIC")
     register_template("Sealant", "Construction", dim, "DYNAMIC")
     register_template("Adhesive", "Construction", dim, "DYNAMIC")
+# Marine's baked backgrounds have the old disclaimer/footer patches baked in
+# (pasted-over boxes, wrong color) -- same class of bug as above, so the
+# main-layout sizes render dynamically too.
+for dim in ["8x6", "8x8", "6x4", "8.25x6.25"]:
+    register_template("Sealant", "Marine", dim, "DYNAMIC")
+    register_template("Adhesive", "Marine", dim, "DYNAMIC")
 for dim in ["8.25x6.5", "11.5x3.5"]:
     register_template("Sealant", "Insulation", dim, f"baked_backgrounds_wip/insulation_{dim}_v1_current.png")
     register_template("Adhesive", "Insulation", dim, f"baked_backgrounds_wip/insulation_{dim}_v1_current.png")
